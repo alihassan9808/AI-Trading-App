@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +25,9 @@ jobs:
         with:
           name: trading-demo-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish public APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk quantora.apk
+          gh release create "demo-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" quantora.apk --title "Quantora demo ${GITHUB_RUN_NUMBER}" --notes "Experimental paper trading only. Debug-signed APK; no real funds." --latest
